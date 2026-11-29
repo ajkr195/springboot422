@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management Portal — Spring Boot 4.2</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-brand">
+            <span class="brand-dot"></span>
+            <h1>UserDirectory</h1>
+        </div>
+        <div class="nav-actions" id="navActions">
+            <button type="button" class="btn btn-outline" id="openRegisterBtn">Register New User</button>
+        </div>
+    </header>
+
+    <div id="toastBanner" class="toast hidden" role="alert"></div>
+
+    <!-- LOGIN SECTION -->
+    <main id="loginSection" class="auth-wrapper">
+        <div class="card auth-card">
+            <h2>Sign In</h2>
+            <p class="subtitle">Access the user directory based on your assigned roles.</p>
+
+            <div id="loginErrorBox" class="alert alert-danger hidden"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" name="email" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Need an account?</span>
+                <button type="button" class="link-btn" id="loginToRegisterLink">Register here</button>
+            </div>
+
+            <div class="demo-credentials">
+                <strong>Demo Accounts (Password: <code>password123</code>)</strong>
+                <ul>
+                    <li><b>Admin:</b> admin@example.com (ADMIN, EDITOR, USER + Enable/Disable)</li>
+                    <li><b>Editor:</b> editor@example.com (EDITOR, USER + Edit details)</li>
+                    <li><b>User:</b> user@example.com (USER — View details only)</li>
+                    <li><b>Disabled:</b> pending@example.com (DISABLED — Login blocked until enabled)</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- DASHBOARD SECTION -->
+    <main id="dashboardSection" class="container hidden">
+        <section class="card controls-card">
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label for="searchInput">Search (Name or Email)</label>
+                    <input type="text" id="searchInput" placeholder="Search users...">
+                </div>
+
+                <div class="form-group">
+                    <label for="statusFilter">Status</label>
+                    <select id="statusFilter">
+                        <option value="ALL">All Statuses</option>
+                        <option value="ENABLED">Enabled</option>
+                        <option value="DISABLED">Disabled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="roleFilter">Role</label>
+                    <select id="roleFilter">
+                        <option value="ALL">All Roles</option>
+                        <option value="ADMIN">Admin</option>
+                        <option value="EDITOR">Editor</option>
+                        <option value="USER">User</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pageSizeSelect">Rows per page</label>
+                    <select id="pageSizeSelect">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+
+                <div class="form-group control-btns">
+                    <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="id">ID <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="firstName">First Name <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="lastName">Last Name <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="email">Email <span class="sort-icon">↕</span></th>
+                            <th class="sortable" data-sort="age">Age <span class="sort-icon">↕</span></th>
+                            <th>Roles</th>
+                            <th class="sortable" data-sort="status">Status <span class="sort-icon">↕</span></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination-bar">
+                <div id="paginationInfo" class="pagination-info">Showing 0 to 0 of 0 entries</div>
+                <div id="paginationButtons" class="pagination-buttons"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: REGISTRATION -->
+    <div id="registerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="registerModalTitle">Register New Account</h3>
+                <button type="button" class="modal-close" data-close="registerModal">&times;</button>
+            </div>
+
+            <div id="registerGeneralError" class="alert alert-danger hidden"></div>
+
+            <form id="registerForm" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regFirstName">First Name *</label>
+                        <input type="text" id="regFirstName" name="firstName">
+                        <small class="field-error" id="err-reg-firstName"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regLastName">Last Name *</label>
+                        <input type="text" id="regLastName" name="lastName">
+                        <small class="field-error" id="err-reg-lastName"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email Address *</label>
+                    <input type="email" id="regEmail" name="email">
+                    <small class="field-error" id="err-reg-email"></small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regAge">Age *</label>
+                        <input type="number" id="regAge" name="age">
+                        <small class="field-error" id="err-reg-age"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password *</label>
+                        <input type="password" id="regPassword" name="password">
+                        <small class="field-error" id="err-reg-password"></small>
+                    </div>
+                </div>
+
+                <p class="helper-note">Note: Newly registered accounts start with role <strong>USER</strong> and status <strong>DISABLED</strong> until enabled by an Admin.</p>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="registerModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: VIEW USER DETAILS -->
+    <div id="viewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="viewModalTitle">User Details</h3>
+                <button type="button" class="modal-close" data-close="viewModal">&times;</button>
+            </div>
+            <div class="detail-grid" id="viewUserContent"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="viewModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: EDIT USER DETAILS -->
+    <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="editModalTitle">Edit User Details</h3>
+                <button type="button" class="modal-close" data-close="editModal">&times;</button>
+            </div>
+
+            <div id="editGeneralError" class="alert alert-danger hidden"></div>
+
+            <form id="editForm" novalidate>
+                <input type="hidden" id="editUserId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFirstName">First Name *</label>
+                        <input type="text" id="editFirstName" name="firstName">
+                        <small class="field-error" id="err-edit-firstName"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLastName">Last Name *</label>
+                        <input type="text" id="editLastName" name="lastName">
+                        <small class="field-error" id="err-edit-lastName"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editEmail">Email Address *</label>
+                    <input type="email" id="editEmail" name="email">
+                    <small class="field-error" id="err-edit-email"></small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editAge">Age *</label>
+                        <input type="number" id="editAge" name="age">
+                        <small class="field-error" id="err-edit-age"></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Status (Admin toggle in table)</label>
+                        <input type="text" id="editStatusReadonly" disabled>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned Roles *</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item"><input type="checkbox" name="editRoles" value="ADMIN"> ADMIN</label>
+                        <label class="checkbox-item"><input type="checkbox" name="editRoles" value="EDITOR"> EDITOR</label>
+                        <label class="checkbox-item"><input type="checkbox" name="editRoles" value="USER"> USER</label>
+                    </div>
+                    <small class="field-error" id="err-edit-roles"></small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="editModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
