@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spring REST Pagination</title>
+  <link rel="stylesheet" href="/css/pagination.css" />
+</head>
+<body>
+  <main>
+    <h1>Orders</h1>
+
+    <div id="table-container" aria-live="polite">
+      <div class="status-msg">Loading records...</div>
+    </div>
+
+    <div id="pagination-container"></div>
+  </main>
+
+  <script type="module">
+    import { SpringPaginator } from '/js/SpringPaginator.js';
+
+    const tableContainer = document.getElementById('table-container');
+
+    const paginator = new SpringPaginator({
+      container: '#pagination-container',
+      url: '/api/users/here',
+      pageSize: 10,
+      pageSizeOptions: [10, 25, 50],
+      maxPageButtons: 5,
+
+      paramNames: {
+        page: 'page',
+        size: 'size',
+        sortBy: 'sort',
+        sortDirectionSeparator: ','
+      },
+
+      sortBy: { field: 'id', direction: 'asc' },
+
+      filters: {
+        q: '',
+        orderStatus: ''
+      },
+      filterControls: [
+        {
+          name: 'search',
+          label: 'Search',
+          type: 'text',
+          placeholder: 'firstName lastName # or email...'
+        },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'select',
+          options: [
+            { label: 'All Statuses', value: '' },
+            { label: 'ENABLED', value: 'ENABLED' },
+            { label: 'DISABLED', value: 'DISABLED' }
+          ]
+        }
+      ],
+
+      onData(pageData) {
+        renderTable(pageData.content || []);
+      },
+
+      onError(err) {
+        tableContainer.innerHTML = `
+          <div class="status-msg is-error">
+            Failed to load records: ${escapeHtml(err.message)}
+          </div>
+        `;
+      }
+    });
+
+    function renderTable(rows) {
+      if (!rows.length) {
+        tableContainer.innerHTML = `<div class="status-msg">No matching records found.</div>`;
+        return;
+      }
+
+      tableContainer.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-sort-field="id">Id</th>
+              <th data-sort-field="firstName">FirstName</th>
+              <th data-sort-field="lastName">LastName</th>
+              <th data-sort-field="email">Email</th>
+              <th data-sort-field="status">Status</th>
+              <th data-sort-field="age">Age</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map(
+                (row) => `
+              <tr>
+                <td>${escapeHtml(row.id)}</td>
+                <td>${escapeHtml(row.firstName)}</td>
+                <td>${escapeHtml(row.lastName)}</td>
+                <td>${escapeHtml(row.email)}</td>
+                <td>${escapeHtml(row.status)}</td>
+                <td>${escapeHtml(row.age)}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+
+      const thead = tableContainer.querySelector('thead');
+      paginator.bindSortHeaders(thead);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    paginator.fetch(0);
+  </script>
+</body>
+</html>

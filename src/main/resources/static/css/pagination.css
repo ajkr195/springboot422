@@ -1,0 +1,219 @@
+:root {
+	--pg-bg: #ffffff;
+	--pg-surface: #f8fafc;
+	--pg-border: #cbd5e1;
+	--pg-text: #1e293b;
+	--pg-muted: #64748b;
+	--pg-primary: #2563eb;
+	--pg-primary-hover: #1d4ed8;
+	--pg-primary-text: #ffffff;
+	--pg-disabled-bg: #f1f5f9;
+	--pg-disabled-text: #94a3b8;
+	--pg-radius: 6px;
+	--pg-gap: 6px;
+}
+
+.pg-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	color: var(--pg-text);
+}
+
+.pg-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 12px;
+	background: var(--pg-surface);
+	border: 1px solid var(--pg-border);
+	border-radius: var(--pg-radius);
+}
+
+.pg-controls-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.pg-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.875rem;
+	color: var(--pg-muted);
+}
+
+.pg-select,
+.pg-input {
+	height: 34px;
+	padding: 0 10px;
+	font-size: 0.875rem;
+	color: var(--pg-text);
+	background: var(--pg-bg);
+	border: 1px solid var(--pg-border);
+	border-radius: var(--pg-radius);
+}
+
+.pg-select:focus,
+.pg-input:focus {
+	outline: 2px solid color-mix(in srgb, var(--pg-primary) 35%, transparent);
+	border-color: var(--pg-primary);
+}
+
+.pg-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pg-info {
+	font-size: 0.875rem;
+	color: var(--pg-muted);
+}
+
+.pg-nav {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--pg-gap);
+}
+
+.pg-btn {
+	min-width: 36px;
+	height: 36px;
+	padding: 0 10px;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--pg-text);
+	background: var(--pg-bg);
+	border: 1px solid var(--pg-border);
+	border-radius: var(--pg-radius);
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pg-btn:hover:not(:disabled) {
+	background: var(--pg-surface);
+	border-color: #94a3b8;
+}
+
+.pg-btn.is-active {
+	background: var(--pg-primary);
+	border-color: var(--pg-primary);
+	color: var(--pg-primary-text);
+}
+
+.pg-btn.is-active:hover:not(:disabled) {
+	background: var(--pg-primary-hover);
+	border-color: var(--pg-primary-hover);
+}
+
+.pg-btn:disabled {
+	background: var(--pg-disabled-bg);
+	color: var(--pg-disabled-text);
+	border-color: #e2e8f0;
+	cursor: not-allowed;
+}
+
+.pg-ellipsis {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 36px;
+	font-size: 0.875rem;
+	color: var(--pg-muted);
+	user-select: none;
+}
+
+.pg-loading {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+/* Sortable Table Headers */
+.data-table th[data-sort-field] {
+	cursor: pointer;
+	user-select: none;
+	white-space: nowrap;
+}
+
+.data-table th[data-sort-field]:hover {
+	background: #f1f5f9;
+	color: #0f172a;
+}
+
+.data-table th[data-sort-field]::after {
+	content: " ↕";
+	font-size: 0.75rem;
+	color: #94a3b8;
+}
+
+.data-table th[data-sort-field].is-sorted-asc::after {
+	content: " ↑";
+	color: var(--pg-primary, #2563eb);
+}
+
+.data-table th[data-sort-field].is-sorted-desc::after {
+	content: " ↓";
+	color: var(--pg-primary, #2563eb);
+}
+
+body {
+	max-width: 960px;
+	margin: 32px auto;
+	padding: 0 16px;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	color: #1e293b;
+}
+
+h1 {
+	font-size: 1.5rem;
+	margin-bottom: 16px;
+}
+
+.data-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 16px;
+	font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+	padding: 10px 12px;
+	text-align: left;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.data-table th {
+	background: #f8fafc;
+	font-weight: 600;
+	color: #475569;
+}
+
+.data-table tbody tr:hover {
+	background: #f8fafc;
+}
+
+.status-msg {
+	padding: 20px;
+	text-align: center;
+	color: #64748b;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	margin-bottom: 16px;
+}
+
+.status-msg.is-error {
+	color: #b91c1c;
+	background: #fef2f2;
+	border-color: #fecaca;
+}

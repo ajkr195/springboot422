@@ -12,4 +12,9 @@ public class WebController {
 		return "forward:/index.html";
 	}
 	
+	@GetMapping({"/userlist2"})//, "/", "/login"})
+	public String thuserslistrestdashfetch2 (Model model){
+		return "forward:/index2.html";
+	}
+	
 }

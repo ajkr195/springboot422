@@ -38,6 +38,20 @@ public class UserRestController {
     ) {
         return ResponseEntity.ok(userService.getUsers(page, size, sortBy, sortDir, search, status, role));
     }
+    
+    @GetMapping("/here")
+    @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'USER')")
+    public ResponseEntity<PageResponse<UserResponse>> listUsersx(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String role
+    ) {
+        return ResponseEntity.ok(userService.getUsers(page, size, sort, direction, search, status, role));
+    }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'EDITOR', 'USER')")
